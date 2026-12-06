@@ -1,8 +1,13 @@
 // keys for per-player stats tracked on the mind for the roundend report
-#define ROUND_STAT_BLOOD_DRUNK "blood_drunk" // how much blood they drank
+/// blood points drunk from others, a number
+#define ROUND_STAT_BLOOD_DRUNK "blood_drunk"
+/// masquerade breachers seen by a mortal, a list keyed by breacher
 #define ROUND_STAT_BREACHES_WITNESSED "breaches_witnessed"
+/// discipline uses, a list keyed by discipline name
 #define ROUND_STAT_DISCIPLINES_USED "disciplines_used"
+/// research points gained, a number
 #define ROUND_STAT_RESEARCH_GAINED "research_gained"
+/// times entered frenzy, a number
 #define ROUND_STAT_FRENZIES "frenzies"
 
 // headings under Whispers of the Night on the roundend report

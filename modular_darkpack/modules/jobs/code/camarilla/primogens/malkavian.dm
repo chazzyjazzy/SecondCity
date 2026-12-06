@@ -40,6 +40,11 @@
 		JOB_CHANTRY_REGENT,
 	)
 
+	roundend_section = ROUNDEND_PRIMOGEN
+	roundend_title = "Malkavian Primogen"
+	roundend_survived = "survived, and their mad counsel still echoes through the Prince's court."
+	roundend_died = "met Final Death as the Madness Network screamed when they fell."
+
 /datum/outfit/job/vampire/malkav
 	name = JOB_PRIMOGEN_MALKAVIAN
 	jobtype = /datum/job/vampire/primogen_malkavian

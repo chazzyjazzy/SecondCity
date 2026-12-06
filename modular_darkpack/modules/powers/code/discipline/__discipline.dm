@@ -38,6 +38,8 @@
 	var/post_gain_applied
 	/// Signature clan that "owns" the discipline.
 	var/signature_clan
+	/// If uses of this Discipline count toward the most used Discipline on the roundend report
+	var/roundend_tracked = TRUE
 
 /datum/discipline/New(level)
 	all_powers = subtypesof(power_type)

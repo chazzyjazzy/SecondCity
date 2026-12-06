@@ -43,6 +43,15 @@
 	///Guestbook flags, to establish who knowns who etc
 	var/guestbook_flags = NONE
 
+	/// Roundend report section this role is listed in, ROUNDEND_LEADERS or ROUNDEND_PRIMOGEN. Unlisted if null.
+	var/roundend_section
+	/// Title used on the roundend report, defaults to the job title
+	var/roundend_title
+	/// Roundend line if the holder survived, follows "The [title], [name],"
+	var/roundend_survived = "survived the night."
+	/// Roundend line if the holder met Final Death, follows "The [title], [name],"
+	var/roundend_died = "met Final Death in " + CITY_NAME + "."
+
 // Default vampire job outfits.
 /datum/outfit/job/vampire
 	uniform = /obj/item/clothing/under/vampire/sport

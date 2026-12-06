@@ -30,6 +30,10 @@
 		JOB_ZADRUGA
 	)
 
+	roundend_section = ROUNDEND_LEADERS
+	roundend_survived = "survived, and the old ways of the Fiends endure in " + CITY_NAME + "."
+	roundend_died = "met Final Death, and the Zadruga are left without their lord."
+
 /datum/outfit/job/vampire/voivode
 	name = JOB_VOIVODE
 	jobtype = /datum/job/vampire/voivode

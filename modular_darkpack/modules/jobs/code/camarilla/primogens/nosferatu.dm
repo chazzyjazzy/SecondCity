@@ -39,6 +39,11 @@
 		JOB_PRIMOGEN_VENTRUE
 	)
 
+	roundend_section = ROUNDEND_PRIMOGEN
+	roundend_title = "Nosferatu Primogen"
+	roundend_survived = "survived, and the secrets of " + CITY_NAME + " remain in their keeping."
+	roundend_died = "was killed, and the sewers of " + CITY_NAME + " hold their secrets a little tighter."
+
 /datum/job/vampire/primogen_nosferatu/after_spawn(mob/living/spawned, client/player_client)
 	. = ..()
 	var/datum/pc_network/schrecknet/net = GLOB.schrecknet

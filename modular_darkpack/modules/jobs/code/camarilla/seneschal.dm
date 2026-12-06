@@ -40,6 +40,10 @@
 		JOB_PRIMOGEN_NOSFERATU
 	)
 
+	roundend_section = ROUNDEND_LEADERS
+	roundend_survived = "survived, and kept the court in order from behind the throne."
+	roundend_died = "met Final Death as the Prince loses their most trusted hand."
+
 //CG Edit Start: Lets characters remember relevant keypad codes
 
 /datum/job/vampire/clerk/after_spawn(mob/living/spawned, client/player_client)

@@ -41,6 +41,11 @@
 		JOB_CHANTRY_REGENT
 	)
 
+	roundend_section = ROUNDEND_PRIMOGEN
+	roundend_title = "Toreador Primogen"
+	roundend_survived = "survived making sure Elysium remained as beautiful and as cruel as ever."
+	roundend_died = "was destroyed as their successor begins drafting an homage to their lost leader."
+
 /datum/outfit/job/vampire/toreador
 	name = JOB_PRIMOGEN_TOREADOR
 	jobtype = /datum/job/vampire/primogen_toreador

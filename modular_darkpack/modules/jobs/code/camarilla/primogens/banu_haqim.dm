@@ -38,6 +38,11 @@
 		JOB_PRIMOGEN_NOSFERATU
 	)
 
+	roundend_section = ROUNDEND_PRIMOGEN
+	roundend_title = "Banu Haqim Primogen"
+	roundend_survived = "survived, and the Children of Haqim kept their seat at the Prince's table."
+	roundend_died = "was destroyed, and the Judges will demand an accounting for their blood."
+
 /datum/outfit/job/vampire/banuprim
 	name = JOB_PRIMOGEN_BANU_HAQIM
 	jobtype = /datum/job/vampire/primogen_banu

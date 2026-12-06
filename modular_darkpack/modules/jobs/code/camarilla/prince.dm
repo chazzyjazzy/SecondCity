@@ -43,6 +43,10 @@
 		JOB_VOIVODE
 	)
 
+	roundend_section = ROUNDEND_LEADERS
+	roundend_survived = "survived, and the Tower of " + CITY_NAME + " remains theirs - for now."
+	roundend_died = "was destroyed in " + CITY_NAME + ", as the Primogen whisper over who will claim the empty throne."
+
 /datum/job/vampire/prince/get_captaincy_announcement(mob/living/captain)
 	return "Prince [captain.real_name] is in the city!"
 

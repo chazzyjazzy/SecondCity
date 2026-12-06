@@ -30,6 +30,11 @@
 		JOB_SENESCHAL
 	)
 
+	roundend_section = ROUNDEND_PRIMOGEN
+	roundend_title = "Regent"
+	roundend_survived = "survived, and advanced the interests of the Pyramid."
+	roundend_died = "was killed in " + CITY_NAME + ", as their eager subordinates fill the void without much sorrow."
+
 /datum/outfit/job/vampire/regent
 	name = JOB_CHANTRY_REGENT
 	jobtype = /datum/job/vampire/regent

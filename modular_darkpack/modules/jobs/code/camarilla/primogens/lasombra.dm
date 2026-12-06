@@ -40,6 +40,11 @@
 		JOB_CHANTRY_REGENT
 	)
 
+	roundend_section = ROUNDEND_PRIMOGEN
+	roundend_title = "Lasombra Primogen"
+	roundend_survived = "survived, and the shadows of the court still answered to them."
+	roundend_died = "was destroyed in " + CITY_NAME + ", as the Friends of the Night plot who will step out of the darkness to replace them."
+
 /datum/outfit/job/vampire/lasombraprim
 	name = JOB_PRIMOGEN_LASOMBRA
 	jobtype = /datum/job/vampire/primogen_lasombra

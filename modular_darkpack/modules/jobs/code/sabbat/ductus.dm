@@ -28,6 +28,11 @@
 		JOB_SABBAT_PRIEST
 	)
 
+	roundend_section = ROUNDEND_LEADERS
+	roundend_title = "Ductus"
+	roundend_survived = "survived as Caine's war against the Antediluvians and the Jyhad rages on!"
+	roundend_died = "was destroyed as the pack tears itself apart..."
+
 /datum/antagonist/sabbatist/ductus
 	antag_hud_name = "ductus"
 

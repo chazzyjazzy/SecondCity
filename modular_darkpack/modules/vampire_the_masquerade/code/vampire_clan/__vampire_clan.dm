@@ -38,6 +38,11 @@
 	/// daimonion 1 text
 	var/sense_the_sin_text = "has been abandoned by the cold ocean of the night with nobody to keep them afloat."
 
+	/// Bar color for this Clan in the roundend demographics chart
+	var/roundend_color
+	/// Text shown on the roundend report when this Clan had the most members
+	var/roundend_flavor = "Kindred of an obscure lineage held sway over " + CITY_NAME + " tonight, and the Elders took note."
+
 /**
  * Applies Clan-specific effects to the mob
  * gaining this Clan. Will alter the mob's

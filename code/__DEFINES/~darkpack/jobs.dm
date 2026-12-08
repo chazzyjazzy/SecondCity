@@ -287,6 +287,6 @@ DEFINE_BITFIELD(departments_bitflags, list(
 #define EXP_REQ_HEAD 360
 #define EXP_REQ_MINOR 180
 
-// Roundend report sections for leadership roles
+// roundend report sections for leader jobs
 #define ROUNDEND_LEADERS "leaders"
 #define ROUNDEND_PRIMOGEN "primogen"

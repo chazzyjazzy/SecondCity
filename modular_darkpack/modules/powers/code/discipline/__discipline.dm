@@ -38,7 +38,7 @@
 	var/post_gain_applied
 	/// Signature clan that "owns" the discipline.
 	var/signature_clan
-	/// If uses of this Discipline count toward the most used Discipline on the roundend report
+	/// if this discipline counts towards the most used discipline at roundend
 	var/roundend_tracked = TRUE
 
 /datum/discipline/New(level)

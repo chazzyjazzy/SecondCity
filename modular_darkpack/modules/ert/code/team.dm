@@ -5,7 +5,7 @@
 	var/supernatural_aware = FALSE
 	/// line shown at roundend screen
 	var/roundend_text = "The kine sent their soldiers into " + CITY_NAME + " tonight, as the Kindred watched from the shadows..."
-	/// Color of this team's roundend report line
+	/// color of the line at roundend screen
 	var/roundend_color = "#b5b5b5"
 
 /datum/ert/darkpack

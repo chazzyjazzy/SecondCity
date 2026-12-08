@@ -11,7 +11,7 @@
 
 
 /datum/job_department
-	/// Heading for this department's leaders on the roundend report. Null uses department_name.
+	/// heading for this department's leaders at roundend - uses department_name if null
 	var/roundend_name
 
 // Kindred

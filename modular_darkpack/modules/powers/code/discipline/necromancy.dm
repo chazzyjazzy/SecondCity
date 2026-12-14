@@ -8,6 +8,7 @@
 ●●● Ashes to Ashes: Wits + Occult (difficulty 6)
 ●●●● Cold of the Grave: Wits + Occult (difficulty 6)
 ●●●●● Shambling Horde: Wits + Occult (difficulty 6)"}
+	id = DISCIPLINE_NECROMANCY
 	icon_state = "necromancy"
 	clan_restricted = TRUE
 	power_type = /datum/discipline_power/necromancy
@@ -158,6 +159,16 @@
 		return
 
 	if (isliving(target) && target.stat == DEAD)
+
+		if(!do_after(
+			owner,
+			5 SECONDS,
+			target = target,
+			timed_action_flags = DO_AFTER_CHECK_NEXT_MOVE | IGNORE_INCAPACITATED
+		))
+			to_chat(owner, span_warning("You stopped before fully absorbing the [target]'s soul."))
+			return FALSE
+
 		var/mob/living/dusted = target
 		owner.visible_message(span_warning("[owner] motions towards [target]."))
 		dusted.visible_message(span_danger("[target]'s body dissolves into dust before your very eyes!"))

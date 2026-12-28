@@ -20,6 +20,7 @@
 	to_chat(childe, span_cult("You rise with a start! You feel a tremendous pulse echoing in your ears. As you focus your mind on it, you discover it to be the last few throbs of your heart beating until it slows to a halt. The warmth from your skin slowly fades until it settles to the ambient temperature around you...- and you are very hungry."))
 
 	childe.make_kindred_from_sire(src)
+	SSblood_bonds.add_embrace(childe, src)
 
 	//Gives the Childe the sire's first three Disciplines
 	var/clan_disciplines = get_clan().clan_disciplines
@@ -100,7 +101,8 @@
 	if(response != "Yes" || !client)
 		return
 
-	write_preference_midround(/datum/preference/choiced/splats, SPLAT_KINDRED)
+	if(write_preference_midround(/datum/preference/choiced/splats, SPLAT_KINDRED))
+		SSblood_bonds.save_embrace(src, get_kindred_splat(src)?.sire)
 	write_preference_midround(/datum/preference/choiced/subsplat/vampire_clan, get_clan()?.name) // clan should already be changed by the embracing itself...
 
 	// ...same with your morality path. unfortunately, this is a bit of a clusterfuck to get

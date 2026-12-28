@@ -589,7 +589,7 @@ Methuselah.”
 							message = "[target]'s abnormal biology surpasses the bonding nature of vitae; no chains of blood can be placed on them — only the call of addiction."
 						else
 							var/datum/status_effect/blood_bond/target_blood_bond = target.has_status_effect(/datum/status_effect/blood_bond) // Lets us access regnant_name here
-							message = "Chains interlock [target]'s blood — binding them to another. the call of [target_blood_bond.regnant_name.real_name] beckons them in some way or form."
+							message = "Chains interlock [target]'s blood — binding them to another. the call of [target_blood_bond.regnant_name?.real_name || "someone long gone"] beckons them in some way or form."
 					if (OPTIONS_GOLCONDA)
 						message = "Something strange sits within [target]'s blood, it seems Kindred, but it does not seem to bear the mark of the beast."
 					if (OPTION_WYRM_TAINTED)

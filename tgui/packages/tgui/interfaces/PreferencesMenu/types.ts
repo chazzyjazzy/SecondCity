@@ -275,6 +275,17 @@ export type PreferencesMenuData = {
   >;
   // DARKPACK EDIT ADD END
 
+  // DARKPACK EDIT ADD START - BLOOD_BONDS
+  blood_ties: {
+    key: string;
+    other_name: string;
+    other_role: 'Sire' | 'Childe' | 'Regnant' | 'Thrall';
+    level: number;
+    rounds_left: number | null;
+    saved: BooleanLike;
+  }[];
+  // DARKPACK EDIT ADD END
+
   antag_bans?: string[];
   antag_days_left?: Record<string, number>;
   selected_antags: string[];

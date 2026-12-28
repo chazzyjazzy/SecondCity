@@ -13,6 +13,7 @@ import { QuirkPersonalityPage } from './QuirksPage';
 import { SplatsPage } from './SplatsPage'; // DARKPACK EDIT CHANGE - SPLATS
 import { StatsPage } from './Stats'; // DARKPACK EDIT ADD
 import { DisciplinesPage } from './DisciplinesPage'; // DARKPACK EDIT ADD
+import { BloodBondsPage } from './BloodBondsPage'; // DARKPACK EDIT ADD - BLOOD_BONDS
 
 enum Page {
   Antags,
@@ -23,6 +24,7 @@ enum Page {
   Loadout,
   Stats, // DARKPACK EDIT ADD
   Disciplines, // DARKPACK EDIT ADD
+  BloodBonds, // DARKPACK EDIT ADD - BLOOD_BONDS
 }
 
 type ProfileProps = {
@@ -119,6 +121,10 @@ export function CharacterPreferenceWindow(props) {
     case Page.Disciplines:
       pageContents = <DisciplinesPage />;
       break;
+
+    case Page.BloodBonds:
+      pageContents = <BloodBondsPage />;
+      break;
     // DARKPACK EDIT ADD END
 
     default:
@@ -179,6 +185,20 @@ export function CharacterPreferenceWindow(props) {
                 setPage={setCurrentPage}
               >
                 Disciplines
+              </PageButton>
+            </Stack.Item>
+          )}
+          {(['splat_kindred', 'splat_ghoul'].includes(
+            data.character_preferences.misc.splats,
+          ) ||
+            data.blood_ties.length > 0) && (
+            <Stack.Item grow>
+              <PageButton
+                currentPage={currentPage}
+                page={Page.BloodBonds}
+                setPage={setCurrentPage}
+              >
+                Blood Bonds
               </PageButton>
             </Stack.Item>
           )}

@@ -1,0 +1,11 @@
+/// a blood bond between a regnant and their thrall
+#define BLOOD_TIE_BOND "bond"
+/// an embrace between a sire and their childe
+#define BLOOD_TIE_EMBRACE "embrace"
+
+/// highest level a blood bond can reach
+#define BLOOD_BOND_MAX_LEVEL 3
+/// how many more rounds the thrall can play before a level 1 bond fades
+#define BLOOD_BOND_ROUNDS_LEVEL_1 3
+/// how many more rounds the thrall can play before a level 2 bond fades
+#define BLOOD_BOND_ROUNDS_LEVEL_2 15

@@ -1,0 +1,125 @@
+/// a blood bond or an embrace between two characters
+/datum/blood_tie
+	/// BLOOD_TIE_BOND or BLOOD_TIE_EMBRACE
+	var/kind
+	/// blood bond id of the regnant or sire
+	var/superior_id
+	var/superior_name
+	/// blood bond id of the thrall or childe
+	var/inferior_id
+	var/inferior_name
+	/// level of the bond, unused for embraces
+	var/level = 0
+	/// rounds the thrall can still play before this fades, null if it never does
+	var/rounds_left
+	/// if this gets saved between rounds
+	var/persistent = FALSE
+	/// if the thrall already joined with this bond this round
+	var/counted_this_round = FALSE
+	/// if the bond already went up a level this round
+	var/strengthened_this_round = FALSE
+	/// weakrefs to the hud overlays each side sees over the other
+	var/list/huds
+
+/datum/blood_tie/New(kind, superior_id, superior_name, inferior_id, inferior_name)
+	src.kind = kind
+	src.superior_id = superior_id
+	src.superior_name = superior_name
+	src.inferior_id = inferior_id
+	src.inferior_name = inferior_name
+
+/datum/blood_tie/Destroy(force)
+	clear_huds()
+	return ..()
+
+/datum/blood_tie/proc/get_key()
+	return "[kind]:[superior_id]>[inferior_id]"
+
+/datum/blood_tie/proc/involves(character_id)
+	return character_id && (character_id == superior_id || character_id == inferior_id)
+
+/datum/blood_tie/proc/set_level(new_level)
+	level = new_level
+	switch(level)
+		if(1)
+			rounds_left = BLOOD_BOND_ROUNDS_LEVEL_1
+		if(2)
+			rounds_left = BLOOD_BOND_ROUNDS_LEVEL_2
+		else
+			rounds_left = null
+
+/// used for logs and admin messages
+/datum/blood_tie/proc/describe()
+	if(kind == BLOOD_TIE_EMBRACE)
+		return "embrace (sire: [superior_name] \[[superior_id]\], childe: [inferior_name] \[[inferior_id]\])"
+	return "level [level] blood bond (regnant: [superior_name] \[[superior_id]\], thrall: [inferior_name] \[[inferior_id]\], [isnull(rounds_left) ? "permanent" : "[rounds_left] round\s left"])"
+
+/datum/blood_tie/proc/serialize()
+	return list(
+		"kind" = kind,
+		"superior_id" = superior_id,
+		"superior_name" = superior_name,
+		"inferior_id" = inferior_id,
+		"inferior_name" = inferior_name,
+		"level" = level,
+		"rounds_left" = rounds_left,
+	)
+
+/datum/blood_tie/proc/clear_huds()
+	for(var/datum/weakref/hud_ref as anything in huds)
+		qdel(hud_ref.resolve())
+	huds = null
+
+/// shows each side an overlay over the other, if both of them are in the round
+/datum/blood_tie/proc/update_huds()
+	clear_huds()
+	var/mob/living/carbon/human/superior = SSblood_bonds.get_character(superior_id)
+	var/mob/living/carbon/human/inferior = SSblood_bonds.get_character(inferior_id)
+	if(!superior || !inferior)
+		return
+	if(kind == BLOOD_TIE_EMBRACE)
+		add_hud(superior, inferior.mind, "sire")
+		add_hud(inferior, superior.mind, "childe")
+	else
+		add_hud(superior, inferior.mind, "regnant_[level]")
+		add_hud(inferior, superior.mind, "thrall_[level]")
+
+/datum/blood_tie/proc/add_hud(mob/living/target, datum/mind/viewer, hud_state)
+	if(!viewer)
+		return
+	var/image/hud_image = image('modular_darkpack/modules/blood_bonds/icons/blood_bond_hud.dmi', target, hud_state)
+	SET_PLANE_EXPLICIT(hud_image, ABOVE_GAME_PLANE, target)
+	var/datum/hud = target.add_alt_appearance(/datum/atom_hud/alternate_appearance/basic/blood_tie, "blood_tie_[REF(src)]", hud_image, NONE, viewer)
+	if(hud)
+		LAZYADD(huds, WEAKREF(hud))
+
+/// text the viewer gets for examining the other side of this
+/datum/blood_tie/proc/get_examine_text(mob/living/target, viewer_id)
+	if(kind == BLOOD_TIE_EMBRACE)
+		if(viewer_id == inferior_id)
+			return "[target.p_They()] [target.p_are()] your sire."
+		return "[target.p_They()] [target.p_are()] your childe."
+	if(viewer_id == inferior_id)
+		switch(level)
+			if(1)
+				return "You've had [target.p_their()] blood once. You like having [target.p_them()] around."
+			if(2)
+				return "You've had [target.p_their()] blood twice. It's hard to tell [target.p_them()] no."
+		return "You're bound to [target.p_them()]. You'd do almost anything [target.p_they()] asked."
+	switch(level)
+		if(1)
+			return "[target.p_They()] [target.p_have()] had your blood once. [target.p_They()] seem[target.p_s()] to like you."
+		if(2)
+			return "[target.p_They()] [target.p_have()] had your blood twice. [target.p_They()] want[target.p_s()] your approval."
+	return "[target.p_They()] [target.p_are()] bound to you."
+
+/// only shown to one mind, no matter which mob theyre in
+/datum/atom_hud/alternate_appearance/basic/blood_tie
+	var/datum/weakref/viewer_ref
+
+/datum/atom_hud/alternate_appearance/basic/blood_tie/New(key, image/I, options, datum/mind/viewer)
+	viewer_ref = WEAKREF(viewer)
+	return ..(key, I, options)
+
+/datum/atom_hud/alternate_appearance/basic/blood_tie/mobShouldSee(mob/M)
+	return isliving(M) && M.mind && IS_WEAKREF_OF(M.mind, viewer_ref)

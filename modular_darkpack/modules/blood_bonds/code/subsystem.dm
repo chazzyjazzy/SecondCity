@@ -127,38 +127,39 @@ SUBSYSTEM_DEF(blood_bonds)
 /datum/controller/subsystem/blood_bonds/proc/is_canon(mob/living/first, mob/living/second)
 	return GLOB.canon_event && !HAS_TRAIT(first, TRAIT_NO_CANON) && !HAS_TRAIT(second, TRAIT_NO_CANON)
 
-/// called every time a thrall drinks from a regnant, the bond only goes up one level a round
-/datum/controller/subsystem/blood_bonds/proc/strengthen_bond(mob/living/thrall, mob/living/regnant)
+/// called every time a thrall drinks from a regnant, each drink raises the bond by a level
+/datum/controller/subsystem/blood_bonds/proc/strengthen_bond(mob/living/thrall, mob/living/regnant, kind = BLOOD_BOND_REGNANT)
 	var/thrall_id = get_character_id(thrall)
 	var/regnant_id = get_character_id(regnant)
 	if(!thrall_id || !regnant_id || thrall_id == regnant_id || HAS_TRAIT(regnant, TRAIT_DEFICIENT_VITAE))
 		return FALSE
+	if(HAS_TRAIT(thrall, TRAIT_UNBONDABLE) || HAS_TRAIT(thrall, TRAIT_MERIT_UNTAMABLE))
+		return FALSE
 
 	for(var/datum/blood_bond/other_bond as anything in get_bonds(thrall_id))
-		if(other_bond.kind == BLOOD_BOND_REGNANT && other_bond.inferior_id == thrall_id && other_bond.superior_id != regnant_id && other_bond.level >= BLOOD_BOND_MAX_LEVEL)
+		if(kind == BLOOD_BOND_REGNANT && other_bond.kind == BLOOD_BOND_REGNANT && other_bond.inferior_id == thrall_id && other_bond.superior_id != regnant_id && other_bond.level >= BLOOD_BOND_MAX_LEVEL)
 			to_chat(thrall, span_warning("You're already bound to [other_bond.superior_name]. No one else's blood can bind you."))
 			return FALSE
 
 	var/canon = is_canon(thrall, regnant)
-	var/datum/blood_bond/bond = get_bond(BLOOD_BOND_REGNANT, regnant_id, thrall_id)
+	var/datum/blood_bond/bond = get_bond(kind, regnant_id, thrall_id)
 	if(bond?.persistent && !canon)
 		return FALSE
 	if(!bond)
-		bond = new(BLOOD_BOND_REGNANT, regnant_id, regnant.real_name, thrall_id, thrall.real_name)
+		bond = new(kind, regnant_id, regnant.real_name, thrall_id, thrall.real_name)
 		bonds += bond
 	bond.persistent = canon
-	if(bond.strengthened_this_round)
+	if(bond.level >= BLOOD_BOND_MAX_LEVEL)
 		return FALSE
 
-	bond.strengthened_this_round = TRUE
 	bond.counted_this_round = TRUE
-	bond.set_level(min(bond.level + 1, BLOOD_BOND_MAX_LEVEL))
+	bond.set_level(bond.level + 1)
 	activate_bond(bond)
 	if(bond.persistent)
 		queue_save()
 	log_game("[key_name(thrall)] drank from [key_name(regnant)]: [bond.describe()][bond.persistent ? "" : " (not saved, not canon)"].")
-	to_chat(thrall, span_cult("Your blood bond to [regnant.real_name] is now level [bond.level]. [isnull(bond.rounds_left) ? "It will never fade." : "It will fade after [bond.rounds_left] more rounds."]"))
-	to_chat(regnant, span_cult("[thrall.real_name]'s blood bond to you is now level [bond.level]."))
+	to_chat(thrall, span_cult("Your [bond.get_kind_name()] to [regnant.real_name] is now level [bond.level]. [isnull(bond.rounds_left) ? "It will never fade." : "It will fade after [bond.rounds_left] more rounds."]"))
+	to_chat(regnant, span_cult("[thrall.real_name]'s [bond.get_kind_name()] to you is now level [bond.level]."))
 	return TRUE
 
 /// called when someone gets embraced, only lasts for the round until the childe chooses to stay kindred
@@ -182,7 +183,7 @@ SUBSYSTEM_DEF(blood_bonds)
 	bond.persistent = TRUE
 	queue_save()
 
-/// removes every bond a thrall has to someone else
+/// removes every blood bond a thrall has to someone else, vaulderie bonds are kept
 /datum/controller/subsystem/blood_bonds/proc/break_bonds(mob/living/thrall, reason)
 	var/thrall_id = get_character_id(thrall)
 	for(var/datum/blood_bond/bond as anything in get_bonds(thrall_id))
@@ -205,7 +206,7 @@ SUBSYSTEM_DEF(blood_bonds)
 	var/own_name = (character_id == bond.superior_id) ? bond.superior_name : bond.inferior_name
 	var/mob/living/other_character = get_character(other_id)
 	if(other_character)
-		to_chat(other_character, span_notice("Your [bond.kind == BLOOD_BOND_EMBRACE ? "sire and childe bond" : "blood bond"] with [own_name] has been cancelled."))
+		to_chat(other_character, span_notice("Your [bond.get_kind_name()] with [own_name] has been cancelled."))
 	remove_bond(bond)
 
 /// called when a player deletes a character

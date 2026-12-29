@@ -1,6 +1,6 @@
-/// a blood bond or an embrace between two characters
+/// a blood bond, vaulderie bond or embrace between two characters
 /datum/blood_bond
-	/// BLOOD_BOND_REGNANT or BLOOD_BOND_EMBRACE
+	/// BLOOD_BOND_REGNANT, BLOOD_BOND_VAULDERIE or BLOOD_BOND_EMBRACE
 	var/kind
 	/// blood bond id of the regnant or sire
 	var/superior_id
@@ -16,8 +16,6 @@
 	var/persistent = FALSE
 	/// if the thrall already joined with this bond this round
 	var/counted_this_round = FALSE
-	/// if the bond already went up a level this round
-	var/strengthened_this_round = FALSE
 	/// weakrefs to the hud overlays each side sees over the other
 	var/list/huds
 
@@ -48,11 +46,19 @@
 		else
 			rounds_left = null
 
+/datum/blood_bond/proc/get_kind_name()
+	switch(kind)
+		if(BLOOD_BOND_EMBRACE)
+			return "sire and childe bond"
+		if(BLOOD_BOND_VAULDERIE)
+			return "Vaulderie bond"
+	return "blood bond"
+
 /// used for logs and admin messages
 /datum/blood_bond/proc/describe()
 	if(kind == BLOOD_BOND_EMBRACE)
 		return "embrace (sire: [superior_name] \[[superior_id]\], childe: [inferior_name] \[[inferior_id]\])"
-	return "level [level] blood bond (regnant: [superior_name] \[[superior_id]\], thrall: [inferior_name] \[[inferior_id]\], [isnull(rounds_left) ? "permanent" : "[rounds_left] round\s left"])"
+	return "level [level] [get_kind_name()] (regnant: [superior_name] \[[superior_id]\], thrall: [inferior_name] \[[inferior_id]\], [isnull(rounds_left) ? "permanent" : "[rounds_left] round\s left"])"
 
 /datum/blood_bond/proc/serialize()
 	return list(
@@ -77,17 +83,21 @@
 	var/mob/living/carbon/human/inferior = SSblood_bonds.get_character(inferior_id)
 	if(!superior || !inferior)
 		return
-	if(kind == BLOOD_BOND_EMBRACE)
-		add_hud(superior, inferior.mind, "sire")
-		add_hud(inferior, superior.mind, "childe")
-	else
-		add_hud(superior, inferior.mind, "regnant_[level]")
-		add_hud(inferior, superior.mind, "thrall_[level]")
+	switch(kind)
+		if(BLOOD_BOND_EMBRACE)
+			add_hud(superior, inferior.mind, "sire")
+			add_hud(inferior, superior.mind, "childe")
+		if(BLOOD_BOND_VAULDERIE)
+			add_hud(superior, inferior.mind, "pack", 'modular_darkpack/modules/jobs/icons/sabbat.dmi')
+			add_hud(inferior, superior.mind, "pack", 'modular_darkpack/modules/jobs/icons/sabbat.dmi')
+		else
+			add_hud(superior, inferior.mind, "regnant_[level]")
+			add_hud(inferior, superior.mind, "thrall_[level]")
 
-/datum/blood_bond/proc/add_hud(mob/living/target, datum/mind/viewer, hud_state)
+/datum/blood_bond/proc/add_hud(mob/living/target, datum/mind/viewer, hud_state, hud_icon = 'modular_darkpack/modules/blood_bonds/icons/blood_bond_hud.dmi')
 	if(!viewer)
 		return
-	var/image/hud_image = image('modular_darkpack/modules/blood_bonds/icons/blood_bond_hud.dmi', target, hud_state)
+	var/image/hud_image = image(hud_icon, target, hud_state)
 	SET_PLANE_EXPLICIT(hud_image, ABOVE_GAME_PLANE, target)
 	var/datum/hud = target.add_alt_appearance(/datum/atom_hud/alternate_appearance/basic/blood_bond, "blood_bond_[REF(src)]", hud_image, NONE, viewer)
 	if(hud)
@@ -99,6 +109,20 @@
 		if(viewer_id == inferior_id)
 			return "[target.p_They()] [target.p_are()] your sire."
 		return "[target.p_They()] [target.p_are()] your childe."
+	if(kind == BLOOD_BOND_VAULDERIE)
+		if(viewer_id == inferior_id)
+			switch(level)
+				if(1)
+					return "You drank [target.p_their()] blood in the Vaulderie. You feel some loyalty to [target.p_them()]."
+				if(2)
+					return "You drank [target.p_their()] blood in the Vaulderie. You trust [target.p_them()] with your unlife."
+			return "You're bound to [target.p_them()] by the Vaulderie. You'd die for [target.p_them()]."
+		switch(level)
+			if(1)
+				return "[target.p_They()] drank your blood in the Vaulderie. [target.p_They()] feel[target.p_s()] some loyalty to you."
+			if(2)
+				return "[target.p_They()] drank your blood in the Vaulderie. [target.p_They()] trust[target.p_s()] you with [target.p_their()] unlife."
+		return "[target.p_They()] [target.p_are()] bound to you by the Vaulderie. [target.p_They()] would die for you."
 	if(viewer_id == inferior_id)
 		switch(level)
 			if(1)

@@ -40,7 +40,7 @@ export function BloodBondsPage() {
         <Table>
           <Table.Row header>
             <Table.Cell>Name</Table.Cell>
-            <Table.Cell>They are your</Table.Cell>
+            <Table.Cell>Bond</Table.Cell>
             <Table.Cell>Level</Table.Cell>
             <Table.Cell>Lasts</Table.Cell>
             <Table.Cell collapsing />

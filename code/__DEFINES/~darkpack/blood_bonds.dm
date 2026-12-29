@@ -1,5 +1,7 @@
 /// a blood bond between a regnant and their thrall
 #define BLOOD_BOND_REGNANT "bond"
+/// a bond made by drinking from someone in the vaulderie
+#define BLOOD_BOND_VAULDERIE "vaulderie"
 /// an embrace between a sire and their childe
 #define BLOOD_BOND_EMBRACE "embrace"
 

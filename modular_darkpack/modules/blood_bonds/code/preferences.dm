@@ -17,10 +17,13 @@
 	for(var/datum/blood_bond/bond as anything in SSblood_bonds.get_bonds(character_id))
 		var/is_superior = (bond.superior_id == character_id)
 		var/other_role
-		if(bond.kind == BLOOD_BOND_EMBRACE)
-			other_role = is_superior ? "Childe" : "Sire"
-		else
-			other_role = is_superior ? "Thrall" : "Regnant"
+		switch(bond.kind)
+			if(BLOOD_BOND_EMBRACE)
+				other_role = is_superior ? "Childe" : "Sire"
+			if(BLOOD_BOND_VAULDERIE)
+				other_role = is_superior ? "Vaulderie (bound to you)" : "Vaulderie (you're bound)"
+			else
+				other_role = is_superior ? "Thrall" : "Regnant"
 		blood_bonds += list(list(
 			"key" = bond.get_key(),
 			"other_name" = is_superior ? bond.inferior_name : bond.superior_name,

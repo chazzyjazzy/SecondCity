@@ -86,13 +86,18 @@
 				playsound(target_mob, 'sound/effects/magic/smoke.ogg', 20, TRUE)
 
 	if(length(blood_donors) > 1)
-		SSblood_bonds.break_bonds(target_mob, "the Vaulderie")
 		if(!is_sabbatist(target_mob.mind?.assigned_role))
 			to_chat(target_mob, span_cult("You feel your previous blood bonds vanishing as you take part in the Vaulderie and join the Sabbat..."))
 			target_mob.mind.set_assigned_role(SSjob.get_job_type(/datum/job/vampire/sabbatpack))
 			target_mob.mind.add_antag_datum(/datum/antagonist/sabbatist)
 
-	return ..()
+	var/list/participants = blood_donors.Copy()
+	. = ..()
+	if(!(. & ITEM_INTERACT_SUCCESS) || length(participants) < 2)
+		return
+	SSblood_bonds.break_bonds(target_mob, "the Vaulderie")
+	for(var/mob/living/carbon/human/donor in participants)
+		SSblood_bonds.strengthen_bond(target_mob, donor, BLOOD_BOND_VAULDERIE)
 
 /obj/item/reagent_containers/cup/silver_goblet/on_reagent_change()
 	. = ..()

@@ -279,7 +279,7 @@ export type PreferencesMenuData = {
   blood_bonds: {
     key: string;
     other_name: string;
-    other_role: 'Sire' | 'Childe' | 'Regnant' | 'Thrall';
+    other_role: string;
     level: number;
     rounds_left: number | null;
     saved: BooleanLike;

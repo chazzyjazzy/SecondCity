@@ -87,11 +87,16 @@
 			add_hud(superior, inferior_mind, "sire")
 			add_hud(inferior, superior_mind, "childe")
 		if(BLOOD_BOND_VAULDERIE)
-			add_hud(superior, inferior_mind, "pack", 'modular_darkpack/modules/jobs/icons/sabbat.dmi')
-			add_hud(inferior, superior_mind, "pack", 'modular_darkpack/modules/jobs/icons/sabbat.dmi')
+			add_hud(superior, inferior_mind, get_pack_state(superior_mind), 'modular_darkpack/modules/jobs/icons/sabbat.dmi')
+			add_hud(inferior, superior_mind, get_pack_state(inferior_mind), 'modular_darkpack/modules/jobs/icons/sabbat.dmi')
 		else
 			add_hud(superior, inferior_mind, "regnant_[level]")
 			add_hud(inferior, superior_mind, "thrall_[level]")
+
+/// matches the sabbat hud so this doesnt cover up a ductus or priest icon
+/datum/blood_bond/proc/get_pack_state(datum/mind/target_mind)
+	var/datum/antagonist/sabbatist/membership = target_mind?.has_antag_datum(/datum/antagonist/sabbatist)
+	return membership?.antag_hud_name || "pack"
 
 /datum/blood_bond/proc/add_hud(mob/living/target, datum/mind/viewer, hud_state, hud_icon = 'modular_darkpack/modules/blood_bonds/icons/blood_bond_hud.dmi')
 	if(!viewer)

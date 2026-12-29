@@ -39,11 +39,14 @@ SUBSYSTEM_DEF(blood_bonds)
 			saved_bonds += list(bond.serialize())
 	database.replace(saved_bonds)
 
+/datum/controller/subsystem/blood_bonds/proc/get_character_mind(character_id)
+	var/datum/weakref/mind_ref = characters[character_id]
+	return mind_ref?.resolve()
+
 /// the body a character joined the round with
 /datum/controller/subsystem/blood_bonds/proc/get_character(character_id)
-	var/datum/weakref/mind_ref = characters[character_id]
-	var/datum/mind/character_mind = mind_ref?.resolve()
-	return character_mind?.original_character?.resolve()
+	var/datum/mind/character_mind = get_character_mind(character_id)
+	return character_mind?.blood_bond_body?.resolve()
 
 /// the blood bond id of a mob, only if its the character they joined with
 /datum/controller/subsystem/blood_bonds/proc/get_character_id(mob/living/character)
@@ -76,6 +79,7 @@ SUBSYSTEM_DEF(blood_bonds)
 
 /datum/controller/subsystem/blood_bonds/proc/add_character(mob/living/carbon/human/character, character_id)
 	character.mind.blood_bond_id = character_id
+	character.mind.blood_bond_body = WEAKREF(character)
 	characters[character_id] = WEAKREF(character.mind)
 	RegisterSignal(character, COMSIG_ATOM_EXAMINE, PROC_REF(on_examine), override = TRUE)
 
@@ -105,12 +109,31 @@ SUBSYSTEM_DEF(blood_bonds)
 
 /datum/controller/subsystem/blood_bonds/proc/activate_bond(datum/blood_bond/bond)
 	bond.update_huds()
-	if(bond.kind != BLOOD_BOND_REGNANT)
+	if(bond.kind == BLOOD_BOND_REGNANT)
+		update_status_effect(bond.inferior_id)
+
+/// points a thrall's blood bond status at whichever regnant in the round theyre bound to the most
+/datum/controller/subsystem/blood_bonds/proc/update_status_effect(thrall_id)
+	var/mob/living/thrall = get_character(thrall_id)
+	if(!thrall)
 		return
-	var/mob/living/thrall = get_character(bond.inferior_id)
-	var/mob/living/regnant = get_character(bond.superior_id)
-	if(thrall && regnant)
-		thrall.apply_status_effect(/datum/status_effect/blood_bond, regnant)
+	var/datum/status_effect/blood_bond/bond_effect = thrall.has_status_effect(/datum/status_effect/blood_bond)
+	var/mob/living/strongest_regnant
+	var/strongest_level = 0
+	for(var/datum/blood_bond/bond as anything in get_bonds(thrall_id))
+		if(bond.kind != BLOOD_BOND_REGNANT || bond.inferior_id != thrall_id)
+			continue
+		var/mob/living/regnant = get_character(bond.superior_id)
+		if(!regnant || bond.level < strongest_level)
+			continue
+		if(bond.level == strongest_level && bond_effect?.regnant_name != regnant)
+			continue
+		strongest_regnant = regnant
+		strongest_level = bond.level
+	if(!strongest_regnant || bond_effect?.regnant_name == strongest_regnant)
+		return
+	thrall.remove_status_effect(/datum/status_effect/blood_bond)
+	thrall.apply_status_effect(/datum/status_effect/blood_bond, strongest_regnant)
 
 /datum/controller/subsystem/blood_bonds/proc/remove_bond(datum/blood_bond/bond)
 	bonds -= bond
@@ -119,6 +142,7 @@ SUBSYSTEM_DEF(blood_bonds)
 		var/datum/status_effect/blood_bond/bond_effect = thrall?.has_status_effect(/datum/status_effect/blood_bond)
 		if(bond_effect && bond_effect.regnant_name == get_character(bond.superior_id))
 			thrall.remove_status_effect(/datum/status_effect/blood_bond)
+		update_status_effect(bond.inferior_id)
 	if(bond.persistent)
 		queue_save()
 	qdel(bond)
@@ -149,14 +173,14 @@ SUBSYSTEM_DEF(blood_bonds)
 		bond = new(kind, regnant_id, regnant.real_name, thrall_id, thrall.real_name)
 		bonds += bond
 	bond.persistent = canon
+	if(bond.persistent)
+		queue_save()
 	if(bond.level >= BLOOD_BOND_MAX_LEVEL)
 		return FALSE
 
 	bond.counted_this_round = TRUE
 	bond.set_level(bond.level + 1)
 	activate_bond(bond)
-	if(bond.persistent)
-		queue_save()
 	log_game("[key_name(thrall)] drank from [key_name(regnant)]: [bond.describe()][bond.persistent ? "" : " (not saved, not canon)"].")
 	to_chat(thrall, span_cult("Your [bond.get_kind_name()] to [regnant.real_name] is now level [bond.level]. [isnull(bond.rounds_left) ? "It will never fade." : "It will fade after [bond.rounds_left] more rounds."]"))
 	to_chat(regnant, span_cult("[thrall.real_name]'s [bond.get_kind_name()] to you is now level [bond.level]."))

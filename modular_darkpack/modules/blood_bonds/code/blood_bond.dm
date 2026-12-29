@@ -30,9 +30,6 @@
 	clear_huds()
 	return ..()
 
-/datum/blood_bond/proc/get_key()
-	return "[kind]:[superior_id]>[inferior_id]"
-
 /datum/blood_bond/proc/involves(character_id)
 	return character_id && (character_id == superior_id || character_id == inferior_id)
 
@@ -83,16 +80,18 @@
 	var/mob/living/carbon/human/inferior = SSblood_bonds.get_character(inferior_id)
 	if(!superior || !inferior)
 		return
+	var/datum/mind/superior_mind = SSblood_bonds.get_character_mind(superior_id)
+	var/datum/mind/inferior_mind = SSblood_bonds.get_character_mind(inferior_id)
 	switch(kind)
 		if(BLOOD_BOND_EMBRACE)
-			add_hud(superior, inferior.mind, "sire")
-			add_hud(inferior, superior.mind, "childe")
+			add_hud(superior, inferior_mind, "sire")
+			add_hud(inferior, superior_mind, "childe")
 		if(BLOOD_BOND_VAULDERIE)
-			add_hud(superior, inferior.mind, "pack", 'modular_darkpack/modules/jobs/icons/sabbat.dmi')
-			add_hud(inferior, superior.mind, "pack", 'modular_darkpack/modules/jobs/icons/sabbat.dmi')
+			add_hud(superior, inferior_mind, "pack", 'modular_darkpack/modules/jobs/icons/sabbat.dmi')
+			add_hud(inferior, superior_mind, "pack", 'modular_darkpack/modules/jobs/icons/sabbat.dmi')
 		else
-			add_hud(superior, inferior.mind, "regnant_[level]")
-			add_hud(inferior, superior.mind, "thrall_[level]")
+			add_hud(superior, inferior_mind, "regnant_[level]")
+			add_hud(inferior, superior_mind, "thrall_[level]")
 
 /datum/blood_bond/proc/add_hud(mob/living/target, datum/mind/viewer, hud_state, hud_icon = 'modular_darkpack/modules/blood_bonds/icons/blood_bond_hud.dmi')
 	if(!viewer)

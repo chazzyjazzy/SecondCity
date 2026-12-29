@@ -191,7 +191,7 @@ export function CharacterPreferenceWindow(props) {
           {(['splat_kindred', 'splat_ghoul'].includes(
             data.character_preferences.misc.splats,
           ) ||
-            data.blood_ties.length > 0) && (
+            data.blood_bonds.length > 0) && (
             <Stack.Item grow>
               <PageButton
                 currentPage={currentPage}

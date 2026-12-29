@@ -1,6 +1,6 @@
 /// a blood bond or an embrace between two characters
-/datum/blood_tie
-	/// BLOOD_TIE_BOND or BLOOD_TIE_EMBRACE
+/datum/blood_bond
+	/// BLOOD_BOND_REGNANT or BLOOD_BOND_EMBRACE
 	var/kind
 	/// blood bond id of the regnant or sire
 	var/superior_id
@@ -21,24 +21,24 @@
 	/// weakrefs to the hud overlays each side sees over the other
 	var/list/huds
 
-/datum/blood_tie/New(kind, superior_id, superior_name, inferior_id, inferior_name)
+/datum/blood_bond/New(kind, superior_id, superior_name, inferior_id, inferior_name)
 	src.kind = kind
 	src.superior_id = superior_id
 	src.superior_name = superior_name
 	src.inferior_id = inferior_id
 	src.inferior_name = inferior_name
 
-/datum/blood_tie/Destroy(force)
+/datum/blood_bond/Destroy(force)
 	clear_huds()
 	return ..()
 
-/datum/blood_tie/proc/get_key()
+/datum/blood_bond/proc/get_key()
 	return "[kind]:[superior_id]>[inferior_id]"
 
-/datum/blood_tie/proc/involves(character_id)
+/datum/blood_bond/proc/involves(character_id)
 	return character_id && (character_id == superior_id || character_id == inferior_id)
 
-/datum/blood_tie/proc/set_level(new_level)
+/datum/blood_bond/proc/set_level(new_level)
 	level = new_level
 	switch(level)
 		if(1)
@@ -49,12 +49,12 @@
 			rounds_left = null
 
 /// used for logs and admin messages
-/datum/blood_tie/proc/describe()
-	if(kind == BLOOD_TIE_EMBRACE)
+/datum/blood_bond/proc/describe()
+	if(kind == BLOOD_BOND_EMBRACE)
 		return "embrace (sire: [superior_name] \[[superior_id]\], childe: [inferior_name] \[[inferior_id]\])"
 	return "level [level] blood bond (regnant: [superior_name] \[[superior_id]\], thrall: [inferior_name] \[[inferior_id]\], [isnull(rounds_left) ? "permanent" : "[rounds_left] round\s left"])"
 
-/datum/blood_tie/proc/serialize()
+/datum/blood_bond/proc/serialize()
 	return list(
 		"kind" = kind,
 		"superior_id" = superior_id,
@@ -65,37 +65,37 @@
 		"rounds_left" = rounds_left,
 	)
 
-/datum/blood_tie/proc/clear_huds()
+/datum/blood_bond/proc/clear_huds()
 	for(var/datum/weakref/hud_ref as anything in huds)
 		qdel(hud_ref.resolve())
 	huds = null
 
 /// shows each side an overlay over the other, if both of them are in the round
-/datum/blood_tie/proc/update_huds()
+/datum/blood_bond/proc/update_huds()
 	clear_huds()
 	var/mob/living/carbon/human/superior = SSblood_bonds.get_character(superior_id)
 	var/mob/living/carbon/human/inferior = SSblood_bonds.get_character(inferior_id)
 	if(!superior || !inferior)
 		return
-	if(kind == BLOOD_TIE_EMBRACE)
+	if(kind == BLOOD_BOND_EMBRACE)
 		add_hud(superior, inferior.mind, "sire")
 		add_hud(inferior, superior.mind, "childe")
 	else
 		add_hud(superior, inferior.mind, "regnant_[level]")
 		add_hud(inferior, superior.mind, "thrall_[level]")
 
-/datum/blood_tie/proc/add_hud(mob/living/target, datum/mind/viewer, hud_state)
+/datum/blood_bond/proc/add_hud(mob/living/target, datum/mind/viewer, hud_state)
 	if(!viewer)
 		return
 	var/image/hud_image = image('modular_darkpack/modules/blood_bonds/icons/blood_bond_hud.dmi', target, hud_state)
 	SET_PLANE_EXPLICIT(hud_image, ABOVE_GAME_PLANE, target)
-	var/datum/hud = target.add_alt_appearance(/datum/atom_hud/alternate_appearance/basic/blood_tie, "blood_tie_[REF(src)]", hud_image, NONE, viewer)
+	var/datum/hud = target.add_alt_appearance(/datum/atom_hud/alternate_appearance/basic/blood_bond, "blood_bond_[REF(src)]", hud_image, NONE, viewer)
 	if(hud)
 		LAZYADD(huds, WEAKREF(hud))
 
 /// text the viewer gets for examining the other side of this
-/datum/blood_tie/proc/get_examine_text(mob/living/target, viewer_id)
-	if(kind == BLOOD_TIE_EMBRACE)
+/datum/blood_bond/proc/get_examine_text(mob/living/target, viewer_id)
+	if(kind == BLOOD_BOND_EMBRACE)
 		if(viewer_id == inferior_id)
 			return "[target.p_They()] [target.p_are()] your sire."
 		return "[target.p_They()] [target.p_are()] your childe."
@@ -114,12 +114,12 @@
 	return "[target.p_They()] [target.p_are()] bound to you."
 
 /// only shown to one mind, no matter which mob theyre in
-/datum/atom_hud/alternate_appearance/basic/blood_tie
+/datum/atom_hud/alternate_appearance/basic/blood_bond
 	var/datum/weakref/viewer_ref
 
-/datum/atom_hud/alternate_appearance/basic/blood_tie/New(key, image/I, options, datum/mind/viewer)
+/datum/atom_hud/alternate_appearance/basic/blood_bond/New(key, image/I, options, datum/mind/viewer)
 	viewer_ref = WEAKREF(viewer)
 	return ..(key, I, options)
 
-/datum/atom_hud/alternate_appearance/basic/blood_tie/mobShouldSee(mob/M)
+/datum/atom_hud/alternate_appearance/basic/blood_bond/mobShouldSee(mob/M)
 	return isliving(M) && M.mind && IS_WEAKREF_OF(M.mind, viewer_ref)

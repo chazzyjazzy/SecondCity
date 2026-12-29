@@ -1,7 +1,7 @@
 /// a blood bond between a regnant and their thrall
-#define BLOOD_TIE_BOND "bond"
+#define BLOOD_BOND_REGNANT "bond"
 /// an embrace between a sire and their childe
-#define BLOOD_TIE_EMBRACE "embrace"
+#define BLOOD_BOND_EMBRACE "embrace"
 
 /// highest level a blood bond can reach
 #define BLOOD_BOND_MAX_LEVEL 3

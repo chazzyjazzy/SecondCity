@@ -7473,7 +7473,7 @@
 #include "modular_darkpack\modules\billboard\code\billboard.dm"
 #include "modular_darkpack\modules\billiards\code\billiard.dm"
 #include "modular_darkpack\modules\bitcoinminer\code\bitcoinminer.dm"
-#include "modular_darkpack\modules\blood_bonds\code\blood_tie.dm"
+#include "modular_darkpack\modules\blood_bonds\code\blood_bond.dm"
 #include "modular_darkpack\modules\blood_bonds\code\preferences.dm"
 #include "modular_darkpack\modules\blood_bonds\code\subsystem.dm"
 #include "modular_darkpack\modules\blood_drinking\code\bite_helper_procs.dm"

@@ -46,6 +46,10 @@
 	if(HAS_TRAIT(src, TRAIT_UNBONDABLE) || !owner || HAS_TRAIT(src, TRAIT_MERIT_UNTAMABLE))
 		to_chat(src, span_warning("Precious vitae enters your mouth, an addictive drug. You feel no loyalty, though, to the source; only the substance."))
 		return TRUE
+	var/other_regnant = SSblood_bonds.get_other_regnant(src, owner)
+	if(other_regnant)
+		to_chat(src, span_warning("You're already bound to [other_regnant]. No one else's blood can bind you."))
+		return TRUE
 	SSblood_bonds.strengthen_bond(src, owner)
 	var/mob/living/master = mind.enslaved_to?.resolve()
 	if(master != owner)

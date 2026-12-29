@@ -151,6 +151,14 @@ SUBSYSTEM_DEF(blood_bonds)
 /datum/controller/subsystem/blood_bonds/proc/is_canon(mob/living/first, mob/living/second)
 	return GLOB.canon_event && !HAS_TRAIT(first, TRAIT_NO_CANON) && !HAS_TRAIT(second, TRAIT_NO_CANON)
 
+/// the name of who a thrall is fully bound to, if its someone other than this regnant
+/datum/controller/subsystem/blood_bonds/proc/get_other_regnant(mob/living/thrall, mob/living/regnant)
+	var/thrall_id = get_character_id(thrall)
+	var/regnant_id = get_character_id(regnant)
+	for(var/datum/blood_bond/bond as anything in get_bonds(thrall_id))
+		if(bond.kind == BLOOD_BOND_REGNANT && bond.inferior_id == thrall_id && bond.superior_id != regnant_id && bond.level >= BLOOD_BOND_MAX_LEVEL)
+			return bond.superior_name
+
 /// called every time a thrall drinks from a regnant, each drink raises the bond by a level
 /datum/controller/subsystem/blood_bonds/proc/strengthen_bond(mob/living/thrall, mob/living/regnant, kind = BLOOD_BOND_REGNANT)
 	var/thrall_id = get_character_id(thrall)
@@ -160,10 +168,8 @@ SUBSYSTEM_DEF(blood_bonds)
 	if(HAS_TRAIT(thrall, TRAIT_UNBONDABLE) || HAS_TRAIT(thrall, TRAIT_MERIT_UNTAMABLE))
 		return FALSE
 
-	for(var/datum/blood_bond/other_bond as anything in get_bonds(thrall_id))
-		if(kind == BLOOD_BOND_REGNANT && other_bond.kind == BLOOD_BOND_REGNANT && other_bond.inferior_id == thrall_id && other_bond.superior_id != regnant_id && other_bond.level >= BLOOD_BOND_MAX_LEVEL)
-			to_chat(thrall, span_warning("You're already bound to [other_bond.superior_name]. No one else's blood can bind you."))
-			return FALSE
+	if(kind == BLOOD_BOND_REGNANT && get_other_regnant(thrall, regnant))
+		return FALSE
 
 	var/canon = is_canon(thrall, regnant)
 	var/datum/blood_bond/bond = get_bond(kind, regnant_id, thrall_id)
@@ -215,6 +221,7 @@ SUBSYSTEM_DEF(blood_bonds)
 			continue
 		log_game("[bond.describe()] was broken by [reason].")
 		remove_bond(bond)
+	thrall.remove_status_effect(/datum/status_effect/blood_bond)
 
 /// called when a player ends one of their bonds in character setup
 /datum/controller/subsystem/blood_bonds/proc/cancel_bond(datum/blood_bond/bond, character_id, mob/user)

@@ -18,7 +18,7 @@
 			victim.adjust_blood_pool(reac_volume * 0.01)
 
 	if(get_kindred_splat(victim)) //Are we a kindred species?
-		if(embracer && embracer != victim)
+		if(embracer && embracer != victim && (methods & INGEST))
 			victim.blood_bond(embracer)
 		return
 
@@ -33,6 +33,8 @@
 				embracer.attempt_embrace_target(victim, (usr == embracer) ? null : usr)
 			return
 		else if (get_ghoul_splat(victim))
+			if(!(methods & INGEST))
+				return
 			victim.send_ghoul_vitae_consumption_message(embracer)
 		else
 			if(get_shifter_splat(victim))

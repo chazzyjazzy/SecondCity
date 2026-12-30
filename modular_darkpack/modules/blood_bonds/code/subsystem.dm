@@ -9,6 +9,8 @@ SUBSYSTEM_DEF(blood_bonds)
 	var/list/datum/blood_bond/bonds = list()
 	/// blood bond id -> weakref to the mind of every character that joined this round
 	var/list/characters = list()
+	/// sire and childer popups that havent been answered yet
+	var/list/pending_popups = list()
 	var/datum/json_database/database
 
 /datum/controller/subsystem/blood_bonds/Initialize()
@@ -233,24 +235,31 @@ SUBSYSTEM_DEF(blood_bonds)
 		link_relative(character, other_character)
 		link_relative(other_character, character)
 
-/// adds a sire and childe bond if this character entered the name of the relative
-/datum/controller/subsystem/blood_bonds/proc/link_relative(mob/living/character, mob/living/relative)
+/// the sire and childer names a character in the round has waiting
+/datum/controller/subsystem/blood_bonds/proc/get_relatives(mob/living/character)
+	var/datum/preferences/prefs = GLOB.preferences_datums[ckey(character.mind.key)]
+	return prefs?.get_blood_relatives(get_character_id(character), character.mind.original_character_slot_index)
+
+/// how a character spelled the name of someone else, if they entered it
+/datum/controller/subsystem/blood_bonds/proc/get_entered_name(mob/living/character, mob/living/relative)
+	for(var/entered_name in get_relatives(character))
+		if(LOWER_TEXT(entered_name) == LOWER_TEXT(relative.mind.blood_bond_name))
+			return entered_name
+
+/// adds a sire and childe bond if this character entered the name of the relative, the relative has to agree unless they entered it too
+/datum/controller/subsystem/blood_bonds/proc/link_relative(mob/living/character, mob/living/relative, accepted = FALSE)
 	var/character_id = get_character_id(character)
 	var/relative_id = get_character_id(relative)
 	if(!character_id || !relative_id)
 		return
 	var/slot = character.mind.original_character_slot_index
 	var/datum/preferences/prefs = GLOB.preferences_datums[ckey(character.mind.key)]
-	var/list/relatives = prefs?.get_blood_relatives(character_id, slot)
-	var/relative_name
-	for(var/entered_name in relatives)
-		if(LOWER_TEXT(entered_name) == LOWER_TEXT(relative.mind.blood_bond_name))
-			relative_name = entered_name
-			break
+	var/relative_name = get_entered_name(character, relative)
 	if(!relative_name)
 		return
 
-	var/is_sire = (relatives[relative_name] == BLOOD_RELATIVE_CHILDE)
+	var/role = get_relatives(character)[relative_name]
+	var/is_sire = (role == BLOOD_RELATIVE_CHILDE)
 	var/mob/living/sire = is_sire ? character : relative
 	var/mob/living/childe = is_sire ? relative : character
 	var/sire_id = is_sire ? character_id : relative_id
@@ -264,6 +273,12 @@ SUBSYSTEM_DEF(blood_bonds)
 		to_chat(character, span_warning("[relative_name] couldn't be added as your [is_sire ? "childe, they already have a sire" : "sire"]."))
 		return
 
+	if(!accepted)
+		var/own_name = get_entered_name(relative, character)
+		if(!own_name || get_relatives(relative)[own_name] == role)
+			INVOKE_ASYNC(src, PROC_REF(ask_relative), character_id, relative_id, role)
+			return
+
 	bond = new(BLOOD_BOND_EMBRACE, sire_id, sire.mind.blood_bond_name, childe_id, childe.mind.blood_bond_name)
 	bond.persistent = TRUE
 	bonds += bond
@@ -274,6 +289,37 @@ SUBSYSTEM_DEF(blood_bonds)
 	to_chat(childe, span_cult("[bond.superior_name] has been added as your sire."))
 	message_admins("[key_name_admin(character)] added the [html_encode(bond.describe())] from character setup.")
 	log_game("[key_name(character)] added the [bond.describe()] from character setup.")
+
+/// asks someone if they agree to being the sire or childe of the character that entered their name
+/datum/controller/subsystem/blood_bonds/proc/ask_relative(character_id, relative_id, role)
+	var/popup_key = "[character_id]-[relative_id]"
+	if(popup_key in pending_popups)
+		return
+	pending_popups += popup_key
+	var/datum/mind/character_mind = get_character_mind(character_id)
+	var/response = tgui_alert(get_character(relative_id), "[character_mind.blood_bond_name] wants to add you as their [role]. This is saved between rounds. Do you agree?", "Sire and Childe", list("Yes", "No"), 2 MINUTES, FALSE)
+	pending_popups -= popup_key
+	// if they closed it, theyll be asked again next time
+	if(response)
+		answer_relative(character_id, relative_id, role, response == "Yes")
+
+/datum/controller/subsystem/blood_bonds/proc/answer_relative(character_id, relative_id, role, accepted)
+	var/mob/living/character = get_character(character_id)
+	var/mob/living/relative = get_character(relative_id)
+	// either of them could have left or changed while the popup was open
+	if(!get_character_id(character) || !get_character_id(relative))
+		return
+	var/relative_name = get_entered_name(character, relative)
+	if(!relative_name || get_relatives(character)[relative_name] != role)
+		return
+	if(accepted)
+		if(get_kindred_splat(character) && get_kindred_splat(relative) && is_canon(character, relative))
+			link_relative(character, relative, accepted = TRUE)
+		return
+	var/datum/preferences/prefs = GLOB.preferences_datums[ckey(character.mind.key)]
+	prefs.remove_blood_relative(character_id, character.mind.original_character_slot_index, relative_name)
+	to_chat(character, span_warning("[relative_name] didn't agree to be your [role]."))
+	log_game("[key_name(relative)] declined to be the [role] of [key_name(character)].")
 
 /// saves the embrace of a childe that chose to stay kindred, replacing any older sire
 /datum/controller/subsystem/blood_bonds/proc/save_embrace(mob/living/childe)

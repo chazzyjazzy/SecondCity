@@ -35,8 +35,9 @@ function BloodRelatives() {
   return (
     <Section title="Add Sire or Childer">
       <Box mb={1} color="label">
-        Enter the full name of a character. They&apos;ll be added once
-        you&apos;re both playing in the same canon round.
+        Enter the full name of a character. Once you&apos;re both playing in the
+        same canon round, they&apos;ll be asked if they agree. If they entered
+        your name too, you&apos;ll be added right away.
       </Box>
       <Stack mb={1}>
         <Stack.Item grow>

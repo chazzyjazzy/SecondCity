@@ -80,6 +80,9 @@
 	var/mob/living/carbon/human/inferior = SSblood_bonds.get_character(inferior_id)
 	if(!superior || !inferior)
 		return
+	// a sire is usually the regnant too, so the sire and childe icons are enough
+	if(kind == BLOOD_BOND_REGNANT && SSblood_bonds.get_bond(BLOOD_BOND_EMBRACE, superior_id, inferior_id))
+		return
 	var/datum/mind/superior_mind = SSblood_bonds.get_character_mind(superior_id)
 	var/datum/mind/inferior_mind = SSblood_bonds.get_character_mind(inferior_id)
 	switch(kind)

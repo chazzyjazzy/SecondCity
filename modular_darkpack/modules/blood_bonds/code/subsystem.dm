@@ -55,6 +55,7 @@ SUBSYSTEM_DEF(blood_bonds)
 	return character.mind.blood_bond_id
 
 /datum/controller/subsystem/blood_bonds/proc/get_bond(kind, superior_id, inferior_id)
+	RETURN_TYPE(/datum/blood_bond)
 	for(var/datum/blood_bond/bond as anything in bonds)
 		if(bond.kind == kind && bond.superior_id == superior_id && bond.inferior_id == inferior_id)
 			return bond
@@ -111,6 +112,8 @@ SUBSYSTEM_DEF(blood_bonds)
 	bond.update_huds()
 	if(bond.kind == BLOOD_BOND_REGNANT)
 		update_status_effect(bond.inferior_id)
+	else if(bond.kind == BLOOD_BOND_EMBRACE)
+		get_bond(BLOOD_BOND_REGNANT, bond.superior_id, bond.inferior_id)?.update_huds()
 
 /// points a thrall's blood bond status at whichever regnant in the round theyre bound to the most
 /datum/controller/subsystem/blood_bonds/proc/update_status_effect(thrall_id)
@@ -143,6 +146,8 @@ SUBSYSTEM_DEF(blood_bonds)
 		if(bond_effect && bond_effect.regnant_name == get_character(bond.superior_id))
 			thrall.remove_status_effect(/datum/status_effect/blood_bond)
 		update_status_effect(bond.inferior_id)
+	else if(bond.kind == BLOOD_BOND_EMBRACE)
+		get_bond(BLOOD_BOND_REGNANT, bond.superior_id, bond.inferior_id)?.update_huds()
 	if(bond.persistent)
 		queue_save()
 	qdel(bond)

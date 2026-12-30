@@ -77,10 +77,12 @@ SUBSYSTEM_DEF(blood_bonds)
 		prefs.blood_bond_id = "[character.ckey]-[prefs.default_slot]-[time2text(world.realtime, "YYYYMMDDhhmmss", NO_TIMEZONE)]"
 		prefs.save_character()
 	add_character(character, prefs.blood_bond_id)
+	link_relatives(character)
 
 /datum/controller/subsystem/blood_bonds/proc/add_character(mob/living/carbon/human/character, character_id)
 	character.mind.blood_bond_id = character_id
 	character.mind.blood_bond_body = WEAKREF(character)
+	character.mind.blood_bond_name = character.real_name
 	characters[character_id] = WEAKREF(character.mind)
 	RegisterSignal(character, COMSIG_ATOM_EXAMINE, PROC_REF(on_examine), override = TRUE)
 
@@ -213,6 +215,65 @@ SUBSYSTEM_DEF(blood_bonds)
 	var/datum/blood_bond/bond = new(BLOOD_BOND_EMBRACE, sire_id, sire.real_name, childe_id, childe.real_name)
 	bonds += bond
 	activate_bond(bond)
+
+/datum/controller/subsystem/blood_bonds/proc/has_sire(character_id)
+	for(var/datum/blood_bond/bond as anything in get_bonds(character_id))
+		if(bond.kind == BLOOD_BOND_EMBRACE && bond.inferior_id == character_id)
+			return TRUE
+	return FALSE
+
+/// checks the sire and childer names players entered in character setup against everyone else in the round
+/datum/controller/subsystem/blood_bonds/proc/link_relatives(mob/living/character)
+	if(!get_kindred_splat(character))
+		return
+	for(var/other_id in characters)
+		var/mob/living/other_character = get_character(other_id)
+		if(!other_character || other_character == character || !get_kindred_splat(other_character) || !is_canon(character, other_character))
+			continue
+		link_relative(character, other_character)
+		link_relative(other_character, character)
+
+/// adds a sire and childe bond if this character entered the name of the relative
+/datum/controller/subsystem/blood_bonds/proc/link_relative(mob/living/character, mob/living/relative)
+	var/character_id = get_character_id(character)
+	var/relative_id = get_character_id(relative)
+	if(!character_id || !relative_id)
+		return
+	var/slot = character.mind.original_character_slot_index
+	var/datum/preferences/prefs = GLOB.preferences_datums[ckey(character.mind.key)]
+	var/list/relatives = prefs?.get_blood_relatives(character_id, slot)
+	var/relative_name
+	for(var/entered_name in relatives)
+		if(LOWER_TEXT(entered_name) == LOWER_TEXT(relative.mind.blood_bond_name))
+			relative_name = entered_name
+			break
+	if(!relative_name)
+		return
+
+	var/is_sire = (relatives[relative_name] == BLOOD_RELATIVE_CHILDE)
+	var/mob/living/sire = is_sire ? character : relative
+	var/mob/living/childe = is_sire ? relative : character
+	var/sire_id = is_sire ? character_id : relative_id
+	var/childe_id = is_sire ? relative_id : character_id
+	var/datum/blood_bond/bond = get_bond(BLOOD_BOND_EMBRACE, sire_id, childe_id)
+	if(bond)
+		if(bond.persistent)
+			prefs.remove_blood_relative(character_id, slot, relative_name)
+		return
+	if(has_sire(childe_id) || get_bond(BLOOD_BOND_EMBRACE, childe_id, sire_id))
+		to_chat(character, span_warning("[relative_name] couldn't be added as your [is_sire ? "childe, they already have a sire" : "sire"]."))
+		return
+
+	bond = new(BLOOD_BOND_EMBRACE, sire_id, sire.mind.blood_bond_name, childe_id, childe.mind.blood_bond_name)
+	bond.persistent = TRUE
+	bonds += bond
+	activate_bond(bond)
+	queue_save()
+	prefs.remove_blood_relative(character_id, slot, relative_name)
+	to_chat(sire, span_cult("[bond.inferior_name] has been added as your childe."))
+	to_chat(childe, span_cult("[bond.superior_name] has been added as your sire."))
+	message_admins("[key_name_admin(character)] added the [html_encode(bond.describe())] from character setup.")
+	log_game("[key_name(character)] added the [bond.describe()] from character setup.")
 
 /// saves the embrace of a childe that chose to stay kindred, replacing any older sire
 /datum/controller/subsystem/blood_bonds/proc/save_embrace(mob/living/childe)

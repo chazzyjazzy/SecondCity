@@ -63,6 +63,8 @@
 	guestbook_names = SANITIZE_LIST(guestbook_names)
 	alt_job_titles = save_data?["alt_job_titles"] // ALTERNATIVE_JOB_TITLES
 	blood_bond_id = save_data?["blood_bond_id"] // BLOOD_BONDS
+	blood_relatives = save_data?["blood_relatives"] // BLOOD_BONDS
+	blood_relatives = SANITIZE_LIST(blood_relatives)
 	// discipline_levels is loaded in the parent proc, since validate_quirks() there depends on it.
 
 /// Returns the ids of every discipline this character will spawn with.
@@ -96,4 +98,5 @@
 	save_data["alt_job_titles"] = alt_job_titles // ALTERNATIVE_JOB_TITLES
 	save_data["discipline_levels"] = discipline_levels
 	save_data["blood_bond_id"] = blood_bond_id // BLOOD_BONDS
+	save_data["blood_relatives"] = blood_relatives // BLOOD_BONDS
 	savefile.save()

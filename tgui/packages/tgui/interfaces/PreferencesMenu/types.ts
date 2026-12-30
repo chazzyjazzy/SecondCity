@@ -284,6 +284,11 @@ export type PreferencesMenuData = {
     rounds_left: number | null;
     saved: BooleanLike;
   }[];
+  blood_relatives: {
+    name: string;
+    role: 'sire' | 'childe';
+  }[];
+  can_add_sire: BooleanLike;
   // DARKPACK EDIT ADD END
 
   antag_bans?: string[];

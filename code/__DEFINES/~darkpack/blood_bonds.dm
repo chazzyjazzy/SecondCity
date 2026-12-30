@@ -11,3 +11,9 @@
 #define BLOOD_BOND_ROUNDS_LEVEL_1 3
 /// how many more rounds the thrall can play before a level 2 bond fades
 #define BLOOD_BOND_ROUNDS_LEVEL_2 15
+
+/// roles for the sire and childer names players enter in character setup
+#define BLOOD_RELATIVE_SIRE "sire"
+#define BLOOD_RELATIVE_CHILDE "childe"
+/// how many names a character can have waiting at once
+#define MAX_BLOOD_RELATIVES 10

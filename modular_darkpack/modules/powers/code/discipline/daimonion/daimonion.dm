@@ -94,19 +94,13 @@
 		baali_get_stolen_disciplines(target, owner)
 		if(target_sense_the_sin_weakness)
 			to_chat(owner, span_notice("[target.name] [target_sense_the_sin_weakness]"))
-	//Ghoul temp stuff while persistent bloodbonds isn't here.
 	if(get_ghoul_splat(target))
-		to_chat(owner, span_notice("[target] is addicted to vampiric vitae, a ghouled human."))
-
-	/* DARKPACK TODO - bloodbonds
-	if(get_ghoul_splat(target))
-		var/mob/living/carbon/human/ghoul = target
-
-		if(ghoul.mind.enslaved_to)
-			to_chat(owner, span_notice("Victim is addicted to vampiric vitae and its true master is [ghoul.mind.enslaved_to]"))
+		var/regnant_name = SSblood_bonds.get_strongest_regnant_name(target)
+		if(regnant_name)
+			to_chat(owner, span_notice("[target] is addicted to vampiric vitae and their true master is [regnant_name]."))
 		else
-			to_chat(owner, span_notice("Victim is addicted to vampiric vitae, but is independent and free."))
-	*/
+			to_chat(owner, span_notice("[target] is addicted to vampiric vitae, but is independent and free."))
+
 	/* DARKPACK TODO : Kuei-Jin
 	if(iscathayan(target))
 		if(target.mind.dharma?.Po == "Legalist")

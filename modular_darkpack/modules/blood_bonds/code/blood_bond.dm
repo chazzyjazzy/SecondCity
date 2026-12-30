@@ -10,12 +10,10 @@
 	var/inferior_name
 	/// level of the bond, unused for embraces
 	var/level = 0
-	/// rounds the thrall can still play before this fades, null if it never does
+	/// rounds the thrall can still play without their regnant before this drops a level, null if it never does
 	var/rounds_left
 	/// if this gets saved between rounds
 	var/persistent = FALSE
-	/// if the thrall already joined with this bond this round
-	var/counted_this_round = FALSE
 	/// if this already went up a level this round
 	var/raised_this_round = FALSE
 	/// weakrefs to the hud overlays each side sees over the other

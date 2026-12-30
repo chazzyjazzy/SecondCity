@@ -86,7 +86,12 @@
 /datum/discipline_power/dominate/proc/dominate_check(mob/living/carbon/human/owner, mob/living/carbon/human/target, owner_stat = list(), numerical = FALSE)
 	var/datum/discipline/dominate/parent_disc = discipline
 
-	if(HAS_TRAIT(owner, TRAIT_NO_EYE_CONTACT))
+	// V20 p. 287, a fully bound thrall only has to hear their regnant
+	var/needs_eye_contact = TRUE
+	if(SSblood_bonds.get_bond_level(target, owner) >= BLOOD_BOND_MAX_LEVEL && !HAS_TRAIT(target, TRAIT_DEAF) && owner.can_speak())
+		needs_eye_contact = FALSE
+
+	if(needs_eye_contact && HAS_TRAIT(owner, TRAIT_NO_EYE_CONTACT))
 		to_chat(owner, span_warning("You are unable to make eye contact!"))
 		return FALSE
 
@@ -148,7 +153,7 @@
 	for(var/obj/item/clothing/worn_item in human_target.get_equipped_items(INCLUDE_ABSTRACT))
 		total_tint += worn_item.tint
 
-	if(total_tint > 0)
+	if(needs_eye_contact && total_tint > 0)
 		if(total_tint >= 2)
 			theirpower += 2
 		else
@@ -157,6 +162,8 @@
 	//if anyone else tries to dominate my conditioned servant its much harder for them but not for me
 	if(target.conditioner?.resolve())
 		theirpower += 3
+
+	theirpower += SSblood_bonds.get_social_modifier(target, owner, owner_stat)
 
 	// This var needs to go after everything that changes theirpower.
 	var/mypower = SSroll.storyteller_roll_datum(owner, target, difficulty = theirpower, applic_stats = owner_stat, numerical = TRUE)

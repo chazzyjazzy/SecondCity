@@ -21,6 +21,7 @@
 
 	childe.make_kindred_from_sire(src)
 	SSblood_bonds.add_embrace(childe, src)
+	SSblood_bonds.strengthen_bond(childe, src) // V20 p. 286, the embrace counts as a drink
 
 	//Gives the Childe the sire's first three Disciplines
 	var/clan_disciplines = get_clan().clan_disciplines

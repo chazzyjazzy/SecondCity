@@ -59,6 +59,8 @@
 		if((HAS_TRAIT(owner, TRAIT_GLOWING_EYES)) && (!owner.is_eyes_covered()) && (STAT_INTIMIDATION in using_stats)) // Are we intimidating a mortal with uncovered eyes?
 			theirpower -= 1
 
+	theirpower += SSblood_bonds.get_social_modifier(target, owner, using_stats)
+
 	var/successes = SSroll.storyteller_roll_datum(owner, target, difficulty = theirpower, applic_stats = using_stats, numerical = TRUE)
 
 	//botch
@@ -363,6 +365,8 @@
 
 		var/roll_difficulty = owner.st_get_stat(STAT_CHARISMA) + owner.st_get_stat(STAT_INTIMIDATION)
 		//'the victim must make a courage roll with a difficulty equal to the caster's charisma + intimidation to a maximum of 10'
+		if(SSblood_bonds.get_bond_level(hearer, owner) >= BLOOD_BOND_MAX_LEVEL) // V20 p. 287, its harder for a fully bound thrall to resist their regnant
+			roll_difficulty += 2
 		var/hearer_successes = SSroll.storyteller_roll_datum(hearer, owner, difficulty = roll_difficulty, applic_stats = list(STAT_COURAGE), numerical = TRUE)
 		hearer_successes = max(0, hearer_successes)
 

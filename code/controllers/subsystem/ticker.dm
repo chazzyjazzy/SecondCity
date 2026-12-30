@@ -186,6 +186,7 @@ SUBSYSTEM_DEF(ticker)
 
 			if(!roundend_check_paused && (check_finished() || force_ending))
 				current_state = GAME_STATE_FINISHED
+				SSblood_bonds.count_round() // DARKPACK EDIT ADD - BLOOD_BONDS - has to happen before the round stops being canon
 				GLOB.canon_event = FALSE // We generally consider all events in postgame to be non-canon due to most servers having EORG // DARKPACK EDIT ADD
 				toggle_ooc(TRUE) // Turn it on
 				toggle_dooc(TRUE)

@@ -9,7 +9,7 @@ SUBSYSTEM_DEF(blood_bonds)
 	var/list/datum/blood_bond/bonds = list()
 	/// blood bond id -> weakref to the mind of every character that joined this round
 	var/list/characters = list()
-	/// sire and childer popups that havent been answered yet
+	/// popups that havent been answered yet
 	var/list/pending_popups = list()
 	var/datum/json_database/database
 
@@ -94,23 +94,38 @@ SUBSYSTEM_DEF(blood_bonds)
 			bond.superior_name = character.real_name
 		else
 			bond.inferior_name = character.real_name
-			if(!count_round(bond))
-				continue
 		activate_bond(bond)
 	if(length(character_bonds))
 		queue_save()
 
-/// takes a round off a bond once its thrall joins a canon round, returns FALSE if it faded
-/datum/controller/subsystem/blood_bonds/proc/count_round(datum/blood_bond/bond)
-	if(!GLOB.canon_event || bond.counted_this_round || isnull(bond.rounds_left))
-		return TRUE
-	bond.counted_this_round = TRUE
-	if(bond.rounds_left <= 0)
+/// called when the round ends, takes a round off every bond whose thrall played without their regnant
+/datum/controller/subsystem/blood_bonds/proc/count_round()
+	if(!GLOB.canon_event)
+		return
+	for(var/datum/blood_bond/bond as anything in bonds.Copy())
+		if(!bond.persistent || bond.raised_this_round || isnull(bond.rounds_left))
+			continue
+		if(!characters[bond.inferior_id] || characters[bond.superior_id])
+			continue
+		bond.rounds_left--
+		if(bond.rounds_left <= 0)
+			weaken_bond(bond)
+	queue_save()
+
+/// drops a bond by a level, or removes it if it was already at level 1
+/datum/controller/subsystem/blood_bonds/proc/weaken_bond(datum/blood_bond/bond)
+	var/mob/living/thrall = get_character(bond.inferior_id)
+	if(bond.level <= 1)
 		log_game("[bond.describe()] has faded.")
+		if(thrall)
+			to_chat(thrall, span_cult("Your [bond.get_kind_name()] to [bond.superior_name] has faded."))
 		remove_bond(bond)
-		return FALSE
-	bond.rounds_left--
-	return TRUE
+		return
+	bond.set_level(bond.level - 1)
+	activate_bond(bond)
+	log_game("[bond.describe()] has weakened.")
+	if(thrall)
+		to_chat(thrall, span_cult("Your [bond.get_kind_name()] to [bond.superior_name] has weakened to level [bond.level]."))
 
 /datum/controller/subsystem/blood_bonds/proc/activate_bond(datum/blood_bond/bond)
 	bond.update_huds()
@@ -168,8 +183,31 @@ SUBSYSTEM_DEF(blood_bonds)
 		if(bond.kind == BLOOD_BOND_REGNANT && bond.inferior_id == thrall_id && bond.superior_id != regnant_id && bond.level >= BLOOD_BOND_MAX_LEVEL)
 			return bond.superior_name
 
-/// called every time a thrall drinks from a regnant, raises the bond by a level once per round
-/datum/controller/subsystem/blood_bonds/proc/strengthen_bond(mob/living/thrall, mob/living/regnant, kind = BLOOD_BOND_REGNANT)
+/// how strongly a thrall is blood bound to a regnant, 0 if they arent
+/datum/controller/subsystem/blood_bonds/proc/get_bond_level(mob/living/thrall, mob/living/regnant)
+	var/thrall_id = get_character_id(thrall)
+	var/regnant_id = get_character_id(regnant)
+	if(!thrall_id || !regnant_id)
+		return 0
+	return get_bond(BLOOD_BOND_REGNANT, regnant_id, thrall_id)?.level || 0
+
+/// V20 p. 287, social rolls against a thrall are easier from the second drink on
+/datum/controller/subsystem/blood_bonds/proc/get_social_modifier(mob/living/thrall, mob/living/regnant, list/stats)
+	if(get_bond_level(thrall, regnant) < 2)
+		return 0
+	return ((STAT_CHARISMA in stats) || (STAT_MANIPULATION in stats) || (STAT_APPEARANCE in stats)) ? -1 : 0
+
+/// the name of the regnant a thrall is bound to the most
+/datum/controller/subsystem/blood_bonds/proc/get_strongest_regnant_name(mob/living/thrall)
+	var/thrall_id = get_character_id(thrall)
+	var/strongest_level = 0
+	for(var/datum/blood_bond/bond as anything in get_bonds(thrall_id))
+		if(bond.kind == BLOOD_BOND_REGNANT && bond.inferior_id == thrall_id && bond.level > strongest_level)
+			strongest_level = bond.level
+			. = bond.superior_name
+
+/// called every time a thrall drinks from a regnant, raises the bond by a level once per round. the thrall has to confirm being fully bound
+/datum/controller/subsystem/blood_bonds/proc/strengthen_bond(mob/living/thrall, mob/living/regnant, kind = BLOOD_BOND_REGNANT, confirmed = FALSE)
 	var/thrall_id = get_character_id(thrall)
 	var/regnant_id = get_character_id(regnant)
 	if(!thrall_id || !regnant_id || thrall_id == regnant_id || HAS_TRAIT(regnant, TRAIT_DEFICIENT_VITAE))
@@ -196,17 +234,60 @@ SUBSYSTEM_DEF(blood_bonds)
 		to_chat(thrall, span_cult("Your [bond.get_kind_name()] to [regnant.real_name] can't get any stronger this round."))
 		return FALSE
 
-	bond.raised_this_round = TRUE
-	bond.counted_this_round = TRUE
 	var/new_level = bond.level + 1
 	if(kind == BLOOD_BOND_REGNANT && HAS_TRAIT(thrall, TRAIT_EASILY_BONDED))
 		new_level = max(new_level, 2)
+	var/fully_bound = (kind == BLOOD_BOND_REGNANT && new_level >= BLOOD_BOND_MAX_LEVEL)
+	if(fully_bound && !confirmed)
+		bond.set_level(bond.level)
+		INVOKE_ASYNC(src, PROC_REF(ask_full_bond), thrall_id, regnant_id)
+		return FALSE
+
+	bond.raised_this_round = TRUE
 	bond.set_level(new_level)
 	activate_bond(bond)
+	if(fully_bound)
+		clear_weaker_bonds(bond)
 	log_game("[key_name(thrall)] drank from [key_name(regnant)]: [bond.describe()][bond.persistent ? "" : " (not saved, not canon)"].")
-	to_chat(thrall, span_cult("Your [bond.get_kind_name()] to [regnant.real_name] is now level [bond.level]. [isnull(bond.rounds_left) ? "It will never fade." : "It will fade after [bond.rounds_left] more rounds."]"))
+	to_chat(thrall, span_cult("Your [bond.get_kind_name()] to [regnant.real_name] is now level [bond.level]. [isnull(bond.rounds_left) ? "It will never fade." : "It will weaken after [bond.rounds_left] rounds without them."]"))
 	to_chat(regnant, span_cult("[thrall.real_name]'s [bond.get_kind_name()] to you is now level [bond.level]."))
 	return TRUE
+
+/// asks a thrall if they accept being fully bound
+/datum/controller/subsystem/blood_bonds/proc/ask_full_bond(thrall_id, regnant_id)
+	var/popup_key = "full-[thrall_id]-[regnant_id]"
+	if(popup_key in pending_popups)
+		return
+	pending_popups += popup_key
+	var/datum/mind/regnant_mind = get_character_mind(regnant_id)
+	var/response = tgui_alert(get_character(thrall_id), "This drink will fully bind you to [regnant_mind.blood_bond_name]. A full blood bond never fades, clears your blood bonds to anyone else, and stops anyone else from binding you. Do you accept it?", "Blood Bond", list("Yes", "No"), 2 MINUTES, FALSE)
+	pending_popups -= popup_key
+	if(response)
+		answer_full_bond(thrall_id, regnant_id, response == "Yes")
+
+/datum/controller/subsystem/blood_bonds/proc/answer_full_bond(thrall_id, regnant_id, accepted)
+	var/mob/living/thrall = get_character(thrall_id)
+	var/mob/living/regnant = get_character(regnant_id)
+	var/datum/blood_bond/bond = get_bond(BLOOD_BOND_REGNANT, regnant_id, thrall_id)
+	// either of them could have left, or the bond could be gone by now
+	if(!thrall || !regnant || !bond || bond.raised_this_round)
+		return
+	if(accepted)
+		strengthen_bond(thrall, regnant, confirmed = TRUE)
+		return
+	bond.raised_this_round = TRUE
+	to_chat(thrall, span_cult("You resist being fully bound to [bond.superior_name]."))
+	log_game("[key_name(thrall)] refused to be fully bound to [key_name(regnant)].")
+
+/// a full blood bond wipes away every weaker one, saved bonds are only removed if its canon
+/datum/controller/subsystem/blood_bonds/proc/clear_weaker_bonds(datum/blood_bond/full_bond)
+	for(var/datum/blood_bond/bond as anything in get_bonds(full_bond.inferior_id))
+		if(bond == full_bond || bond.kind != BLOOD_BOND_REGNANT || bond.inferior_id != full_bond.inferior_id)
+			continue
+		if(bond.persistent && !full_bond.persistent)
+			continue
+		log_game("[bond.describe()] was cleared by a full blood bond to [full_bond.superior_name].")
+		remove_bond(bond)
 
 /// called when someone gets embraced, only lasts for the round until the childe chooses to stay kindred
 /datum/controller/subsystem/blood_bonds/proc/add_embrace(mob/living/childe, mob/living/sire)

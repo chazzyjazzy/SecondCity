@@ -7,9 +7,9 @@
 
 /// highest level a blood bond can reach
 #define BLOOD_BOND_MAX_LEVEL 3
-/// how many more rounds the thrall can play before a level 1 bond fades
+/// how many rounds the thrall can play without their regnant before a level 1 bond fades
 #define BLOOD_BOND_ROUNDS_LEVEL_1 3
-/// how many more rounds the thrall can play before a level 2 bond fades
+/// how many rounds the thrall can play without their regnant before a level 2 bond drops to level 1
 #define BLOOD_BOND_ROUNDS_LEVEL_2 15
 
 /// roles for the sire and childer names players enter in character setup

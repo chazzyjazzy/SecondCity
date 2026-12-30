@@ -1,6 +1,9 @@
+/// successes needed to see blood bonds, V20 p. 232
+#define BLOODWALK_BOND_SUCCESSES 3
+
 /obj/ritual_rune/thaumaturgy/bloodwalk
 	name = "blood walk"
-	desc = "Trace the subject's lineage from a blood syringe."
+	desc = "Trace the subject's lineage and blood bonds from a blood syringe."
 	icon_state = "rune7"
 	word = "Reveal thy bloodline for mine eyes."
 	level = 2
@@ -16,6 +19,11 @@
 				var/real_name = blood_data["real_name"]
 				var/message = generate_message(generation, clan, real_name)
 				to_chat(last_activator, "[message]")
+				if(last_sucess_amount >= BLOODWALK_BOND_SUCCESSES)
+					for(var/bond_message in generate_bond_messages(blood_data))
+						to_chat(last_activator, span_cult(bond_message))
+				else
+					to_chat(last_activator, "Any blood bonds are too faint for you to make out.")
 				// Process blood collection for research points
 				if(ishuman(last_activator))
 					SSoccult_research.process_blood_collection(last_activator, B)
@@ -24,6 +32,25 @@
 		color = rgb(255,0,0)
 		activated = TRUE
 		qdel(src)
+
+/// names everyone the owner of the blood shares a blood bond with, vaulderie bonds arent shown
+/obj/ritual_rune/thaumaturgy/bloodwalk/proc/generate_bond_messages(list/blood_data)
+	. = list()
+	var/datum/weakref/donor_ref = blood_data["donor"]
+	var/mob/living/donor = donor_ref?.resolve()
+	var/datum/mind/donor_mind = blood_data["mind"]
+	// their body might be gone by now
+	var/character_id = donor ? SSblood_bonds.get_character_id(donor) : donor_mind?.blood_bond_id
+	for(var/datum/blood_bond/bond as anything in SSblood_bonds.get_bonds(character_id))
+		if(bond.kind != BLOOD_BOND_REGNANT)
+			continue
+		var/fully_bound = (bond.level >= BLOOD_BOND_MAX_LEVEL)
+		if(bond.inferior_id == character_id)
+			. += fully_bound ? "They are blood bound to [bond.superior_name]." : "They are partly bound to [bond.superior_name]."
+		else
+			. += fully_bound ? "[bond.inferior_name] is blood bound to them." : "[bond.inferior_name] is partly bound to them."
+	if(!length(.))
+		. += "There are no blood bonds in this blood."
 
 /obj/ritual_rune/thaumaturgy/bloodwalk/proc/generate_message(generation, clan, real_name)
 	var/message = ""
@@ -89,3 +116,5 @@
 			message += "The blood's origin is hard to trace. Perhaps it is one of the clanless?\n"
 
 	return message
+
+#undef BLOODWALK_BOND_SUCCESSES

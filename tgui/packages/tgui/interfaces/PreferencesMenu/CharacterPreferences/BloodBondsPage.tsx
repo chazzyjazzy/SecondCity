@@ -19,8 +19,7 @@ type BloodBond = PreferencesMenuData['blood_bonds'][number];
 function getDuration(bond: BloodBond) {
   if (!bond.saved) return 'This round only';
   if (bond.rounds_left === null) return 'Forever';
-  if (bond.rounds_left === 0) return 'Fades next round';
-  return `${bond.rounds_left} more round${bond.rounds_left === 1 ? '' : 's'}`;
+  return `${bond.rounds_left} round${bond.rounds_left === 1 ? '' : 's'} apart`;
 }
 
 function BloodRelatives() {
@@ -103,6 +102,10 @@ export function BloodBondsPage() {
   return (
     <>
       <Section title="Blood Bonds">
+        <Box mb={1} color="label">
+          Bonds drop a level after enough canon rounds where the thrall plays
+          and the regnant doesn&apos;t.
+        </Box>
         {cancelling && (
           <ConfirmModal
             title={`Cancel your bond to ${cancelling.other_name}?`}

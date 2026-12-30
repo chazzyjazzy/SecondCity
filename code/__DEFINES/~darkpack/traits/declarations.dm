@@ -27,6 +27,8 @@ Remember to update _globalvars/traits.dm if you're adding/removing/renaming trai
 #define TRAIT_UNBONDABLE "unbondable"
 // If the kindred's blood can't bond others.
 #define TRAIT_DEFICIENT_VITAE "deficient_vitae"
+/// The first drink of a regnant's blood counts as two
+#define TRAIT_EASILY_BONDED "easily_bonded"
 //If the kindred is obfuscated.
 #define TRAIT_OBFUSCATED "obfuscated"
 #define TRAIT_BLOODY_LOVER "bloody_lover"

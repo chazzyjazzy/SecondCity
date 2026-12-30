@@ -190,7 +190,10 @@ SUBSYSTEM_DEF(blood_bonds)
 		return FALSE
 
 	bond.counted_this_round = TRUE
-	bond.set_level(bond.level + 1)
+	var/new_level = bond.level + 1
+	if(kind == BLOOD_BOND_REGNANT && HAS_TRAIT(thrall, TRAIT_EASILY_BONDED))
+		new_level = max(new_level, 2)
+	bond.set_level(new_level)
 	activate_bond(bond)
 	log_game("[key_name(thrall)] drank from [key_name(regnant)]: [bond.describe()][bond.persistent ? "" : " (not saved, not canon)"].")
 	to_chat(thrall, span_cult("Your [bond.get_kind_name()] to [regnant.real_name] is now level [bond.level]. [isnull(bond.rounds_left) ? "It will never fade." : "It will fade after [bond.rounds_left] more rounds."]"))

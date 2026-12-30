@@ -133,15 +133,15 @@
 	if(viewer_id == inferior_id)
 		switch(level)
 			if(1)
-				return "You've had [target.p_their()] blood once. You like having [target.p_them()] around."
+				return "You've had [target.p_their()] blood. You like having [target.p_them()] around."
 			if(2)
-				return "You've had [target.p_their()] blood twice. It's hard to tell [target.p_them()] no."
+				return "You've had [target.p_their()] blood, and you want more. It's hard to tell [target.p_them()] no."
 		return "You're bound to [target.p_them()]. You'd do almost anything [target.p_they()] asked."
 	switch(level)
 		if(1)
-			return "[target.p_They()] [target.p_have()] had your blood once. [target.p_They()] seem[target.p_s()] to like you."
+			return "[target.p_They()] [target.p_have()] had your blood. [target.p_They()] seem[target.p_s()] to like you."
 		if(2)
-			return "[target.p_They()] [target.p_have()] had your blood twice. [target.p_They()] want[target.p_s()] your approval."
+			return "[target.p_They()] [target.p_have()] had your blood, and it's taken hold. [target.p_They()] want[target.p_s()] your approval."
 	return "[target.p_They()] [target.p_are()] bound to you."
 
 /// only shown to one mind, no matter which mob theyre in

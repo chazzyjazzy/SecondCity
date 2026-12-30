@@ -16,6 +16,8 @@
 	var/persistent = FALSE
 	/// if the thrall already joined with this bond this round
 	var/counted_this_round = FALSE
+	/// if this already went up a level this round
+	var/raised_this_round = FALSE
 	/// weakrefs to the hud overlays each side sees over the other
 	var/list/huds
 

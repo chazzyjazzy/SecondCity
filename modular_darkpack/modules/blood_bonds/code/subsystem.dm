@@ -164,7 +164,7 @@ SUBSYSTEM_DEF(blood_bonds)
 		if(bond.kind == BLOOD_BOND_REGNANT && bond.inferior_id == thrall_id && bond.superior_id != regnant_id && bond.level >= BLOOD_BOND_MAX_LEVEL)
 			return bond.superior_name
 
-/// called every time a thrall drinks from a regnant, each drink raises the bond by a level
+/// called every time a thrall drinks from a regnant, raises the bond by a level once per round
 /datum/controller/subsystem/blood_bonds/proc/strengthen_bond(mob/living/thrall, mob/living/regnant, kind = BLOOD_BOND_REGNANT)
 	var/thrall_id = get_character_id(thrall)
 	var/regnant_id = get_character_id(regnant)
@@ -188,7 +188,11 @@ SUBSYSTEM_DEF(blood_bonds)
 		queue_save()
 	if(bond.level >= BLOOD_BOND_MAX_LEVEL)
 		return FALSE
+	if(bond.raised_this_round)
+		to_chat(thrall, span_cult("Your [bond.get_kind_name()] to [regnant.real_name] can't get any stronger this round."))
+		return FALSE
 
+	bond.raised_this_round = TRUE
 	bond.counted_this_round = TRUE
 	var/new_level = bond.level + 1
 	if(kind == BLOOD_BOND_REGNANT && HAS_TRAIT(thrall, TRAIT_EASILY_BONDED))

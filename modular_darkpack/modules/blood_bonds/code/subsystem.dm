@@ -96,9 +96,9 @@ SUBSYSTEM_DEF(blood_bonds)
 	if(length(character_bonds))
 		queue_save()
 
-/// takes a round off a bond once its thrall joins, returns FALSE if it faded
+/// takes a round off a bond once its thrall joins a canon round, returns FALSE if it faded
 /datum/controller/subsystem/blood_bonds/proc/count_round(datum/blood_bond/bond)
-	if(bond.counted_this_round || isnull(bond.rounds_left))
+	if(!GLOB.canon_event || bond.counted_this_round || isnull(bond.rounds_left))
 		return TRUE
 	bond.counted_this_round = TRUE
 	if(bond.rounds_left <= 0)
@@ -215,9 +215,14 @@ SUBSYSTEM_DEF(blood_bonds)
 	activate_bond(bond)
 
 /// saves the embrace of a childe that chose to stay kindred, replacing any older sire
-/datum/controller/subsystem/blood_bonds/proc/save_embrace(mob/living/childe, mob/living/sire)
-	var/datum/blood_bond/bond = get_bond(BLOOD_BOND_EMBRACE, get_character_id(sire), get_character_id(childe))
-	if(!bond || !is_canon(childe, sire))
+/datum/controller/subsystem/blood_bonds/proc/save_embrace(mob/living/childe)
+	var/childe_id = get_character_id(childe)
+	var/datum/blood_bond/bond
+	for(var/datum/blood_bond/new_bond as anything in get_bonds(childe_id))
+		if(new_bond.kind == BLOOD_BOND_EMBRACE && new_bond.inferior_id == childe_id && !new_bond.persistent)
+			bond = new_bond
+	// the sire might have left the round by now
+	if(!bond || !is_canon(childe, get_character(bond.superior_id) || childe))
 		return
 	for(var/datum/blood_bond/old_bond as anything in get_bonds(bond.inferior_id))
 		if(old_bond != bond && old_bond.kind == BLOOD_BOND_EMBRACE && old_bond.inferior_id == bond.inferior_id)
@@ -225,15 +230,17 @@ SUBSYSTEM_DEF(blood_bonds)
 	bond.persistent = TRUE
 	queue_save()
 
-/// removes every blood bond a thrall has to someone else, vaulderie bonds are kept
+/// removes every blood bond a thrall has to someone else, vaulderie bonds are kept. saved bonds are only removed if its canon
 /datum/controller/subsystem/blood_bonds/proc/break_bonds(mob/living/thrall, reason)
 	var/thrall_id = get_character_id(thrall)
+	var/canon = is_canon(thrall, thrall)
 	for(var/datum/blood_bond/bond as anything in get_bonds(thrall_id))
-		if(bond.kind != BLOOD_BOND_REGNANT || bond.inferior_id != thrall_id)
+		if(bond.kind != BLOOD_BOND_REGNANT || bond.inferior_id != thrall_id || (bond.persistent && !canon))
 			continue
 		log_game("[bond.describe()] was broken by [reason].")
 		remove_bond(bond)
 	thrall.remove_status_effect(/datum/status_effect/blood_bond)
+	update_status_effect(thrall_id)
 
 /// called when a player ends one of their bonds in character setup
 /datum/controller/subsystem/blood_bonds/proc/cancel_bond(datum/blood_bond/bond, character_id, mob/user)
@@ -256,6 +263,11 @@ SUBSYSTEM_DEF(blood_bonds)
 /datum/controller/subsystem/blood_bonds/proc/on_character_deleted(datum/preferences/prefs)
 	for(var/datum/blood_bond/bond as anything in get_bonds(prefs.blood_bond_id))
 		cancel_bond(bond, prefs.blood_bond_id, prefs.parent?.mob)
+	// if theyre still in the round, stop them from making new bonds
+	var/datum/mind/character_mind = get_character_mind(prefs.blood_bond_id)
+	if(character_mind)
+		character_mind.blood_bond_id = null
+		characters -= prefs.blood_bond_id
 
 /datum/controller/subsystem/blood_bonds/proc/on_examine(mob/living/source, mob/living/user, list/examine_list)
 	SIGNAL_HANDLER

@@ -102,7 +102,7 @@
 		return
 
 	if(write_preference_midround(/datum/preference/choiced/splats, SPLAT_KINDRED))
-		SSblood_bonds.save_embrace(src, get_kindred_splat(src)?.sire)
+		SSblood_bonds.save_embrace(src)
 	write_preference_midround(/datum/preference/choiced/subsplat/vampire_clan, get_clan()?.name) // clan should already be changed by the embracing itself...
 
 	// ...same with your morality path. unfortunately, this is a bit of a clusterfuck to get
